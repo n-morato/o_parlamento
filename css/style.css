@@ -1,0 +1,1220 @@
+/* TAGS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: rgb(0, 0, 0);
+}
+
+::selection { /* Para quando selecionarmos texto, por exemplo para copiar um fragmento */
+  background-color: #c58a0d; /* Cor de fundo da seleção*/
+  color: #ffffff;            /* Cor do texto selecionado*/
+}
+
+html, body {
+    overflow-x: clip; /* Impede que qualquer elemento empurre a página para o lado no celular */
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    background-color: #1d1e20;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+main {
+    flex: 1; /* Faz o main crescer e ocupar todo o lado esquerdo */
+}
+
+ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    margin-top: 1rem;
+}
+
+ul a {
+    display: inline-block; /* Necessário para fazer o efeito scale() funcionar (mudança de tamanho)*/
+    text-decoration: none;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #bcbdbb;
+    transition: 0.2s ease;
+}
+
+ul a:hover {
+    color: #d6be8a;
+    transform: scale(1.2);
+}
+
+h1, h2 {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: bolder;
+    color: #e3d7c3;
+    font-size: clamp(0.6rem, 4vw, 6rem);
+    text-shadow: 4px 4px 6px rgba(0, 0, 0, 0.8); /* Aplica sombra nas letras (mesma sintaxe de box-shadow)*/
+}
+
+p, .estilo_paragrafo {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #c8c6bd;
+    font-size: clamp(0.6rem, 3vw, 1.7rem);
+}
+
+footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #141414;
+    padding: clamp(1.2rem,3vw,3rem);
+}
+
+footer .mini_texto {
+    color: #e3d7c3;
+    font-size: clamp(0.7rem,2vw,1.25rem);
+}
+
+footer p {
+    font-size: clamp(0.5rem, 2vw, 1rem);
+}
+
+/* CLASSES */
+
+.container_cabecalho {
+    display: flex;
+    flex-direction: column;
+    border-top: 4px solid #48391c;
+    padding: 1rem;
+    width: fit-content;
+    padding-right: clamp(1.5rem, 10vw, 6.25rem); /* Faz o padding da direita do container aumentar o tamanho proporcionalmente de acordo com o tamanho da tela*/
+    /* A função clamp faz o tamanho diminuir e aumentar suavemente, sendo a sintaxe: (minimo,ideal,maximo) */
+    /*Fonte: https://www.w3schools.com/cssref/func_clamp.php*/
+    max-width: 100%;
+}
+
+.texto_cabecalho1 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: clamp(0.5rem, 2vw, 0.7rem);
+    color: #d6be8a;
+    letter-spacing: 0.18em; /* Calcula o espaçamento das letras baseado no tamanho da fonte, por isso 'em' em vez de 'rem' */
+    text-transform: uppercase; /*Deixa o texto maiúsculo. Não coloquei em maiúsculo diretamente no HTML pois fiz uma pesquisa e percebi que isso afeta softwares de acessibilidade.*/
+}
+
+.texto_cabecalho2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bolder;
+    font-size:  clamp(0.6rem, 3.5vw, 1.1rem);
+    color: #ebe6d5;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.layout_pagina {
+    display: flex; /* Englobamos a estrutura da página como um container flex para que o menu lateral possa ficar posicionado corretamente */
+    align-items: flex-start; /* Essencial para o menu lateral poder ficar fixo na rolagem */
+    /* Isso faz com que o menu lateral não estique o tamanho automaticamente */
+}
+
+.menu_lateral {
+    position: fixed;
+    right: -260px; /* Escondido fora da tela à direita. Valor fixo pois o menu lateral tem um width fixo de 260px, que funciona em todos dispositivos. */
+    bottom: 0;
+    width: 260px; /* Valor confortável tanto para celular quanto para computador (usar porcentagem não deu muito certo 😑) */
+    top: 3.5rem;
+    z-index: 999;
+    background-color: #1c1f20;
+    padding-top: 2rem;
+    overflow-y: auto; /* Cria uma barra de rolagem interna SÓ quando a tela for baixa demais para caber todos os links (por exemplo quando o usuário está com o celular na horizontal */
+    overflow-x: hidden; /* Evita o aparecimento da barra de rolagem vertical */
+    transition: 0.4s ease;
+}
+
+.conteudo_interno_menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-left: 3rem;
+    padding-top: 1.5rem;
+    margin-left: 2rem;
+    border-left: 4px solid #48391c;
+    padding-bottom: 1.5rem;
+}
+
+.titulo_menu {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bolder;
+    font-size: clamp(0.6rem, 3.5vw, 0.9rem);
+    color: #ebe6d5;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.checkbox_menu {
+    display: none; /* Esconde a checkbox */
+}
+
+.botao_menu {
+    display: flex;
+    width: fit-content;
+    height: fit-content;
+
+    white-space: nowrap; /* Impede que o texto quebre em duas linhas */
+    flex-shrink: 0;      /* Impede que o flexbox encolha o botão no celular */
+    cursor: pointer; /* Exibe o ícone de clicar ao passar o mouse sobre o botão */
+
+    font-family: Arial, Helvetica, sans-serif;
+    color: #d6be8a;
+    font-size: clamp(0.6rem, 2.5vw, 0.9rem);
+    padding: 0.6rem;
+    margin-right: 2rem;
+    margin-top: 1rem;
+    border: 1px solid #d6be8a;
+    transition: 0.2s ease;
+}
+
+.botao_menu:hover {
+    transform: scale(1.1);
+}
+
+/* Desliza para dentro/fora da tela ao clicar no botão */
+.checkbox_menu:checked ~ .layout_pagina .menu_lateral {
+    right: 0;
+}
+/*':checked' Verifica se a caixinha checkbox especificada está marcada. '~' Seleciona um elemento se estiver no mesmo nível (mesmo pai), ou seja, busca irmãos. Nessa sintaxe, '.layout_pagina* basicamente especifica para o seletor ~ encontrar o irmão que tem a classe .layout_pagina. E por último, ao selecionar o irmão que tem a classe .layout_pagina, procure o filho desse elemento que tenha a classe .menu_lateral/, nos levando por fim ao menu lateral.*/
+/* Pode parecer complicado, mas é só olhar com calma.*/
+
+.container_inicio {
+    display: inline-flex; /* É a mesma coisa de flexbox, porém o tamanho se adapta ao tamanho do contéudo dentro*/
+    flex-direction: column;
+    justify-content: center;
+    
+    max-width: 80em;
+
+    background-color: rgba(24, 25, 26, 0.7);
+    box-shadow: -5px 5px 6px black;
+    padding: 1.2rem;
+    gap: 0.6rem
+}
+
+.botao_iniciar, .botao_retornar {
+    display: flex;
+    width: fit-content;
+    height: fit-content;
+
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.15rem;
+
+    white-space: nowrap; /* Impede que o texto quebre em duas linhas */
+    flex-shrink: 0;      /* Impede que o flexbox encolha o botão no celular */
+    cursor: pointer; /* Exibe o ícone de clicar ao passar o mouse sobre o botão */
+
+    font-family: Arial, Helvetica, sans-serif;
+    color: #d6be8a;
+    font-size: clamp(0.5rem, 0.65vw, 1rem);
+    padding: 0.6rem;
+    margin-right: 2rem;
+    margin-top: 1rem;
+    border: 1px solid #d6be8a;
+    transition: 0.2s ease;
+}
+
+.botao_iniciar:hover {
+    color: #e7b54a;
+}
+
+.botao_retornar:hover {
+    color: #e7b54a;
+    transform: scale(1.1);
+}
+
+.layout_contexto {
+    display: flex;
+    width: 100%;
+    gap: 2rem;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: flex-start;
+}
+
+.mini_texto {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: clamp(0.4rem, 2vw, 1.7rem);
+    color: #d6be8a;
+}
+
+.container_texto_contexto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: clamp(12rem, 75vw - 7rem, 80rem); /* No meio, subtraimos 7rem para o elemento encolher mais rápido em telas pequenas e crescer mais em telas maiores*/
+    /* Isso muda o tamanho proporcionalmente, pois pega 75% da largura da tela disponível e subtrai um valor fixo (no caso aqui 7rem)*/
+}
+
+.margem_topo {
+    margin-top: clamp(0.5rem,2vw,1.2rem)
+}
+
+.complemento1 {
+    display: flex;
+    border-radius: 0.6rem;
+    box-shadow: 8px 8px 7px black;
+    padding: clamp(1rem,2vw,2rem);
+    gap: 1.5rem;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: #62523b;
+    flex-shrink: 0;
+    height: auto;
+}
+
+.lista_conteudos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    list-style: none;
+    padding-left: 0;
+    padding-bottom: clamp(2em,3vw,7em);
+}
+
+.container_origem {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+       
+    max-width: 90em;
+    background-color: rgba(24, 25, 26, 0.7);
+    box-shadow: 6px 6px 7px black;
+    padding: clamp(1rem,4vw,3rem);
+    gap: 0.6rem
+}
+
+.container_constituicao {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+       
+    max-width: 90em;
+    border-left: 3px solid #e7b54a;
+    padding: clamp(1rem,4vw,3rem);
+    gap: 0.6rem
+}
+
+.container_constituicao .mini_texto, .container_constituicao p {
+    text-shadow: 4px 4px 6px rgba(0, 0, 0, 0.8);
+}
+
+.layout_parlamento {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem,4vw,6rem);
+}
+
+.container_parlamento {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+       
+    max-width: 90em;
+    border-right: 3px solid #ffffff;
+    padding: clamp(1rem,4vw,3rem);
+    gap: 0.6rem;
+    margin-top: clamp(2.3rem,10vw,11rem);
+}
+
+.container_divisorio {
+    display: flex;
+    justify-content: space-around;
+}
+
+.minicontainer_deputados, .minicontainer_senado {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.3rem,5vw,1rem);
+    gap: clamp(0.2rem,3vw,1rem);
+    border: 1px solid white;
+}
+
+.minicontainer_deputados {
+    max-width: clamp(40em,3vw,35em);
+}
+
+.minicontainer_deputados ul, .minicontainer_senado ul {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.2rem,3vw,1.7rem);
+}
+
+.container_conservador {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+    max-width: 100em;
+}
+
+.layout_LPIV {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(1rem,1.5vw,4rem);
+}
+
+.titulo_LPIV {
+    margin: 0 auto;
+}
+
+.container_LPIV1 {
+    display: flex;
+    flex-direction: column;
+    margin-top: clamp(1rem,2vw,2rem);
+    max-width: 100em;
+    background-color: rgba(024, 25, 26, 0.7);
+    padding: clamp(1rem,1vw,2rem);
+    border-left: 2px solid #e7b54a;
+    text-align: left;
+}
+
+.container_LPIV2 {
+    display: flex;
+    flex-direction: column;
+    max-width: 100em;
+    background-color: rgba(024, 25, 26, 0.7);
+    padding: clamp(1rem,1vw,2rem);
+    border-right: 2px solid #e7b54a;
+    text-align: right;
+}
+
+.layout_aberdeen {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(0.6rem,5vw,2.5rem);
+}
+
+.subtitulo_aberdeen {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: clamp(0.4rem, 2vw, 1.7rem);
+    color: #ffffff;
+    text-shadow: -2px 3px 1px black;
+}
+
+.titulo_aberdeen {
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #d6be8a;
+    text-shadow: -2px 3px 1px black;
+    text-decoration: underline;
+}
+
+.titulo_aberdeen, .subtitulo_aberdeen {
+    margin: 0 auto;
+}
+
+.container_aberdeen1 {
+    padding: clamp(0.5rem,2vw,1rem);
+    background-color: rgba(024, 25, 26, 0.7);
+    max-width: clamp(10em,70vw,90em);
+    border-left: 2px solid #e7b54a;
+    text-align: left;
+}
+
+.container_aberdeen2 {
+    padding: clamp(0.5rem,2vw,1rem);
+    background-color: rgba(024, 25, 26, 0.7);
+    max-width: clamp(10em,70vw,90em);
+    border-right: 2px solid #e7b54a;
+    text-align: right;
+}
+
+.container_aberdeen3 {
+    padding: clamp(0.5rem,2vw,1rem);
+    background-color: rgba(024, 25, 26, 0.7);
+    max-width: clamp(10em,70vw,90em);
+    border-left: 2px solid #e7b54a;
+    text-align: left;
+}
+
+.destaque {
+    color: #e7b54a;
+}
+
+.layout_eusebio {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.5rem,2vw,2rem);
+}
+
+.subtitulo_eusebio {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: clamp(0.4rem, 2vw, 1.7rem);
+    color: #ffd57b;
+    text-shadow: -1px 1.5px 1px black;
+}
+
+.titulo_eusebio {
+    color: #ffe8a7;
+    text-shadow: 1.5px 1.5px black;
+}
+
+.texto_eusebio {
+    color: #fffdfa;
+    text-shadow: -1px 1.5px 1px black;
+}
+
+.container_imagens_eusebio {
+    margin-top: clamp(0.8rem,3vw,3rem);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.img_eusebio {
+    width: clamp(150px,35vw,800px);
+    animation: eusebio 0.6s steps(1) infinite; /* Sintaxe: nome da animação, tempo de duração, steps(1) muda a forma que os frames rodam, fazendo eles pularem de um para o outro (no caso é isso que queremos para a animação de papel) e o infinite faz a animação rodar infinitamente em um loop. */
+}
+
+.container_jornal_commercio {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-content: center;
+    gap: clamp(0.4rem,1.8vw,1rem);
+    text-align: center;
+    background-color: #fbfbfbac;
+    border: 3px solid #000000;
+    padding: clamp(0.5rem,2vw,1.2rem);
+    transition: 0.3s ease;
+}
+
+.container_jornal_commercio:hover {
+    transform: scale(1.05) rotate(-0.5deg);
+}
+
+.container_jornal_commercio p {
+    color: #ffffff;
+    margin: 0 auto;
+    text-shadow: 1px 1px 1px black;
+    max-width: clamp(13em,15vw,30em);
+    font-size: clamp(0.5em,3vw,1.3em);
+}
+
+.img_jornal {
+    margin: 0 auto;
+    width: clamp(30px,25vw,300px);
+    height: auto;
+}
+
+.italico {
+    font-style: italic;
+}
+
+.titulo_linha_do_tempo {
+    padding-right: clamp(0.3rem,5vw,10rem);
+    text-align: right;
+}
+
+.layout_linha_do_tempo {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem,12vw,15rem);
+}
+
+.container_linha_do_tempo {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    align-self: center;
+    gap: clamp(1rem,6vw,5rem);
+    width: 100%;
+    max-width: 100vw;
+}
+
+.item_linha {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: clamp(0.8rem,3vw,1.2rem);
+    background-color: #48391c;
+    border-top: 3px solid #7b5e20;
+    padding: clamp(0.7rem,3vw,2rem);
+    max-width: clamp(5em,30vw,25em);
+    height: auto;
+    transition: 0.3s ease;
+}
+
+.item_linha:hover {
+    transform: scale(1.1) rotate(-0.5deg);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.container_fontes {
+    display: flex;
+    flex-direction: row;
+    gap: clamp(2rem,5vw,4rem);
+}
+
+.container_footer {
+    display: flex;
+    gap: clamp(0.3rem,1vw,0.5rem);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.titulo_galeria {
+    padding-left: clamp(2rem,2vw,4rem);
+}
+
+.container_de_imagens {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 100vw;
+    gap: clamp(7rem, 10vw, 10rem);
+}
+
+.container_imagem p, .container_imagem2 p {
+    max-width: clamp(25em,60vw,55em);
+    text-shadow: 1px 1px 1px black;
+}
+
+.container_imagem img {
+    aspect-ratio: 1024 / 700;
+    width: clamp(20em,80vw,100em);
+    height: auto;
+    border: 2px solid #c58a0d;
+    margin-bottom: clamp(0.3rem,2vw,1rem);
+}
+
+.container_imagem2 img {
+    aspect-ratio: 960 / 1022;
+    width: clamp(20em,80vw,70em);
+    height: auto;
+    border: 2px solid #c58a0d;
+    margin-bottom: clamp(0.3rem,2vw,1rem);
+}
+
+/* IDS */
+
+#inicio {
+    display: flex;
+    background-image: url(../imagens/parlamento.png);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700; /* Calcula a altura proporcional à largura da tela (divide altura pela largura)*/
+
+    align-items: flex-start;
+    padding: clamp(2rem,4vw,6rem);
+}
+
+#contexto {
+    display: flex;
+    background-image: url(../imagens/fundo_marrom.png);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1207 / 804; /* Calcula a altura proporcional à largura da tela (divide altura pela largura)*/
+
+    align-items: flex-start;
+    padding: clamp(2rem,4vw,6rem);
+    padding-top: clamp(2rem,10vw,11rem);
+}
+
+#origem {
+    display: flex;
+    background-image: url(../imagens/parlamento_2.png);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: clamp(2rem,4vw,6rem);
+    padding-top: clamp(2rem,10vw,11rem);
+}
+
+#constituicao {
+    display: flex;
+    background-image: 
+    /* Eu editei a imagem em um editor, mas a sombra não foi o suficiente para a transição ficar suave. Então fiz um degradê aqui mesmo.*/
+    linear-gradient(
+      to bottom, /* Define a direção do degradê: de cima para baixo (vertical) */
+      #000000 0%, /* Em 0% da altura, começa com preto 100% sólido */
+      transparent 10%, /* Aos 10% da altura, a sombra fica invisível */
+      transparent 90%, /* No final, a sombra volta (a partir de 90% */
+      #000000 100% /* Por fim, no 100% volta a ficar um preto 100% sólido para a próxima transição */
+    ),
+    url(../imagens/fundo_jornal.png);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1028 / 685;
+
+    align-items: center;
+    justify-content: center;
+}
+
+#parlamento {
+    display: flex;
+    background-color: #141C18;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 10%,
+      transparent 90%,
+      #000000 100%
+    ),
+    radial-gradient( /* Gradiente no fundo */
+    circle at 80% 20%,
+    #24312b 0%,
+    #151d19 55%,
+    #0e1411 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding: clamp(2rem,2vw,4rem);
+    justify-content: center;
+    align-items: flex-start;
+}
+
+#parlamento .mini_texto {
+    color: #e3d7c3;
+    text-shadow: -1.3px 1.3px 0px #000000;
+}
+
+#lei_para_ingles_ver {
+    display: flex;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 10%,
+      transparent 90%,
+      #000000 100%
+    ),
+    url(../imagens/the_house_of_commons.jpg);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding-top: clamp(3rem,8vw,15rem);
+    justify-content: center;
+    align-items: flex-start;
+}
+
+
+#partido_conservador {
+    display: flex;
+    background-color: #141C18;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 12%,
+      transparent 88%,
+      #000000 100%
+    ),
+    radial-gradient(
+      circle at 20% 30%,
+      #2b211b 0%,
+      #1a1411 60%,
+      #0f0c0a 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding: clamp(1rem,2vw,3rem);
+    padding-top: clamp(1rem,10vw,15rem);
+    align-items: flex-start;
+    justify-content: flex-end;
+}
+
+#aberdeen_act {
+    display: flex;
+    background-color: #141C18;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 12%,
+      transparent 88%,
+      #000000 100%
+    ),
+    linear-gradient(rgba(15, 12, 8, 0.25), rgba(15, 12, 8, 0.25)), /* Escurece o fundo */
+    url(../imagens/british_house_of_commons_1834.jpg);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding-top: clamp(1rem,4vw,8rem);
+    padding-bottom: clamp(1.2rem,4vw,8rem);;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+#eusebio_de_queiros {
+    display: flex;
+    flex-direction: column;
+    background-color: #141C18;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 30%,
+      transparent 88%,
+      #000000 100%
+    ),
+    linear-gradient(rgba(18, 16, 13, 0.45), rgba(18, 16, 13, 0.45)),
+    url(../imagens/fundo_papel.jpg);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding-top: clamp(3rem,7vw,10rem);
+    padding-left: clamp(0.3rem,5vw,10rem);
+    padding-bottom: clamp(3rem,4vw,8rem);;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+#linha_do_tempo {
+    display: flex;
+    background-color: #141C18;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 12%,
+      transparent 88%,
+      #000000 100%
+    ),
+    radial-gradient(
+      circle at 20% 30%,
+      #2b271b 0%,
+      #1a1711 60%,
+      #0f0c0a 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding-top: clamp(6rem,7vw,10rem);
+    padding-bottom: clamp(3rem,4vw,8rem);
+    align-items: flex-start;
+    justify-content: flex-end;
+}
+
+#linha_do_tempo .mini_texto {
+    text-transform: none;
+    letter-spacing: 0px;
+
+}
+
+#fontes {
+    display: flex;
+    flex-direction: column;
+    background-color: #141C18;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 10%,
+      transparent 90%,
+      #000000 100%
+    ),
+    radial-gradient( /* Gradiente no fundo */
+    circle at 80% 20%,
+    #24312b 0%,
+    #151d19 55%,
+    #0e1411 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding-left: clamp(2rem,2vw,4rem);
+    padding-top: clamp(2rem,10vw,15rem);
+    padding-bottom: clamp(3rem,4vw,8rem);
+    gap: clamp(1rem,5vw,5rem);
+    justify-content: left;
+    align-items: flex-start;
+}
+
+#fontes a {
+    display: flex;
+    width: fit-content;
+    height: fit-content;
+
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0.15rem;
+
+    cursor: pointer; /* Exibe o ícone de clicar ao passar o mouse sobre o botão */
+
+    font-family: Arial, Helvetica, sans-serif;
+    color: #d6be8a;
+    font-size: clamp(0.6rem, 2vw, 2rem);
+    padding: 0.6rem;
+    margin-right: 2rem;
+    margin-top: 1rem;
+    border: 1px solid #d6be8a;
+    transition: 0.2s ease;
+}
+
+#fontes a:hover {
+    transform: scale(1.1) rotate(-0.5deg);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+#galeria {
+    display: flex;
+    flex-direction: column;
+    background-color: #141C18;
+    background: 
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      transparent 12%,
+      transparent 88%,
+      #000000 100%
+    ),
+    radial-gradient(
+      circle at 20% 30%,
+      #2b271b 0%,
+      #1a1711 60%,
+      #0f0c0a 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+    min-height: auto;
+    width: 100%;
+    aspect-ratio: 1024 / 700;
+
+    padding-top: clamp(6rem,7vw,10rem);
+    padding-bottom: clamp(3rem,4vw,8rem);
+    gap: clamp(1rem,8vw,10rem);
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+/* ANIMAÇÕES */
+
+@keyframes eusebio {
+    50% { 
+    /* Cresce 3% (1.03), inclina pro outro lado e dá um mini pulinho (-2px) */
+    transform: rotate(1.5deg) scale(1.03) translateY(-2px); 
+    }
+    100% {
+         transform: rotate(1.5deg) scale(1.06) translateY(-2px); 
+    }
+}
+
+/* MEDIA (Responsividade) */
+
+@media (max-width: 1064px), (max-height: 700px) {
+    #origem {
+    padding: 4rem;
+   }
+   #linha_do_tempo p {
+    font-size: clamp(0.55rem,2vw,1rem);
+   }
+   #fontes {
+    gap: clamp(0.2rem,1vw,1rem);
+   }
+   #fontes a {
+    letter-spacing: 0.1rem;
+    white-space: nowrap;
+    font-size: clamp(0.55rem, 1.5vw, 2rem);
+   }
+   .container_origem {
+    max-height: 25em;
+    max-width: 30em;
+    gap: 0.3rem;
+   }
+   .container_origem h2 {
+    font-size: 1em;
+   }
+   .container_origem p {
+    font-size: 1em;
+   }
+   .container_constituicao {
+    gap: 0.3em;
+    max-width: 35em;
+    max-height: 28em;
+   }
+   .container_constituicao .mini_texto {
+    font-size: 0.9em;
+   }
+   .container_constituicao h2, .container_parlamento{
+    font-size: 1.2em;
+   }
+   .container_constituicao p {
+    font-size: clamp(1em,2vw,3em);
+   }
+   .container_parlamento .mini_texto, .minicontainer_deputados .mini_texto, .minicontainer_senado .mini_texto {
+    font-size: clamp(0.5em,5vw,1em);
+   }
+   .container_parlamento p {
+    font-size: clamp(0.6em,5vw,1em);
+   }
+   .layout_parlamento .estilo_paragrafo {
+    font-size: clamp(0.6em,5vw,1em);
+   }
+   .minicontainer_deputados, .minicontainer_senado {
+    max-width: clamp(10em,60vw,40em);
+    max-height: clamp(9.2em,60vw,16em);
+    padding: 0.6em;
+    gap: 0.3em;
+   }
+   .container_conservador p {
+    font-size: clamp(0.65em,2vw,1em);
+   }
+   .container_LPIV1 {
+    margin-top: clamp(0.2rem,1vw,2rem);
+   }
+   .container_LPIV1 p, .container_LPIV2 p {
+    max-width: clamp(45em,3vw,50em);
+     font-size: clamp(0.7em,2vw,1em);
+   }
+   .titulo_aberdeen {
+    font-size: clamp(1rem,4vw,5rem);
+    text-shadow: 0 1px black;
+   }
+   .subtitulo_aberdeen {
+    font-size: clamp(0.4rem,1.2vw,1rem);
+    text-shadow: 0 1px black;
+   }
+   .container_jornal_commercio {
+    gap: clamp(0.4rem,1.4vw,1rem);
+    text-align: center;
+    background-color: #fbfbfbac;
+    border: 2px solid #000000;
+    padding: clamp(0.5rem,2vw,1.2rem);
+    transition: 0.3s ease;
+}
+
+.container_jornal_commercio:hover {
+    transform: scale(1.02) rotate(-0.3deg);
+}
+
+.container_jornal_commercio p {
+    color: #ffffff;
+    margin: 0 auto;
+    text-shadow: 1px 1px 1px black;
+    max-width: clamp(15em,15vw,30em);
+    font-size: clamp(0.5em,2vw,1em);
+}
+
+.img_jornal {
+    margin: 0 auto;
+    width: clamp(20px,25vw,300px);
+    height: auto;
+}
+
+.container_linha_do_tempo {
+    justify-content: space-evenly;
+}
+
+.container_fontes {
+    flex-direction: column;
+    gap: clamp(0.5rem,2vw,1rem);
+}
+
+footer {
+    flex-direction: column;
+    gap: clamp(3rem,2.5vw,5rem);
+}
+
+footer .mini_texto {
+    font-size: clamp(0.7rem,2vw,1.1rem);
+}
+
+footer p {
+    font-size: clamp(0.65rem,2vw,0.8rem);
+}
+
+}
+
+@media (max-width: 760px) {
+    .layout_contexto {
+    gap: 0.75rem;
+    justify-content: space-between;
+    }
+
+    .container_texto_contexto {
+    flex: 1 1 55%;        /* Ocupa aproximadamente 55% da largura */
+    max-width: none;
+    min-width: 0;
+    }
+
+   .complemento1 {
+    gap: 0.2rem;
+    flex: 0 1 45%;        /* Ocupa aproximadamente 45% da largura */
+    padding: 0.5rem;
+   }
+
+  .complemento1 span, .layout_contexto aside li {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 600px) {
+   #inicio {
+    padding: 1.5rem;
+   }
+   .container_inicio {
+    max-width: 20em;
+    max-height: 12em;
+   }
+   .container_inicio h1 {
+    font-size: 1.1em;
+   }
+   .container_inicio p {
+    font-size: 0.7em;
+   }
+   .botao_iniciar {
+    margin-top: 0.1rem;
+   }
+   #origem {
+    padding: 1.5rem;
+   }
+   .container_origem {
+    max-height: 16em;
+    max-width: 15em;
+    gap: 0.3rem;
+   }
+   .container_origem h2 {
+    font-size: 1em;
+   }
+   .container_origem p {
+    font-size: 0.6em;
+   }
+   .container_constituicao {
+    gap: 0.3em;
+    max-width: 20em;
+    max-height: 10em;
+   }
+   .container_constituicao .mini_texto {
+    font-size: 0.4em;
+   }
+   .container_constituicao h2{
+    font-size: 0.7em;
+   }
+   .container_constituicao p {
+    font-size: 0.5em;
+   }
+}
+
+@media (max-width: 440px) {
+   #inicio {
+    padding: 1.3rem;
+   }
+   #lei_para_ingles_ver {
+    padding-top: clamp(1.2rem,2.3vw,1.6rem);
+   }
+   .container_inicio {
+    max-width: 19em;
+    max-height: 10em;
+   }
+   .container_inicio h1 {
+    font-size: 0.9em;
+   }
+   .container_inicio p {
+    font-size: 0.6em;
+   }
+   .botao_iniciar {
+    margin-top: 0.1rem;
+   }
+   .container_parlamento .mini_texto, .minicontainer_deputados .mini_texto, .minicontainer_senado .mini_texto {
+    font-size: 0.4em;
+   }
+   .container_parlamento p {
+    font-size: 0.7em
+   }
+   .layout_parlamento .estilo_paragrafo {
+    font-size: 0.7em;
+   }
+   .minicontainer_deputados, .minicontainer_senado {
+    max-width: 8em;
+    max-height: 10em;
+    padding: 0.6em;
+    gap: 0.3em;
+   }
+   .container_LPIV1 {
+    margin-top: clamp(0.2rem,1vw,2rem);
+   }
+   .container_LPIV1, .container_LPIV2 {
+    padding: clamp(0.5rem,1vw,2rem);
+   }
+   .container_LPIV1 p, .container_LPIV2 p {
+    max-width: clamp(40em,2vw,45em);
+    font-size: clamp(0.55em,2vw,1em);
+   }
+   .container_aberdeen1 p, .container_aberdeen2 p, .container_aberdeen3 p {
+    max-width: clamp(40em,2vw,45em);
+    font-size: clamp(0.55em,2.5vw,1em);
+   }
+}
