@@ -621,6 +621,11 @@ footer p {
     margin-bottom: clamp(0.3rem,2vw,1rem);
 }
 
+.destaque_galeria {
+    color: #3da623 !important;
+    border-color: #3da623 !important;
+}
+
 /* IDS */
 
 #inicio {
